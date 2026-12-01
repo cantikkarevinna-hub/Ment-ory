@@ -56,7 +56,7 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-semibold small text-secondary">Nomor Seri</label>
+                        <label class="form-label fw-semibold small text-secondary">Nomor WO</label>
                         <input type="text" name="no_seri" class="form-control rounded-3" value="{{ $item->no_seri }}" required>
                     </div>
                     <div class="col-md-6 mb-3">

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InventoryController extends Controller
 {
@@ -68,6 +69,83 @@ class InventoryController extends Controller
         $items = $query->latest()->get();
 
         return view('inventory.laporan', compact('items'));
+    }
+
+    public function exportLaporan(Request $request): StreamedResponse
+    {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:Belum dicek,Siap Kirim,Bermasalah'],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ]);
+
+        $query = Item::query();
+
+        if (!empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+
+        if (!empty($validated['start_date']) && !empty($validated['end_date'])) {
+            $query->whereBetween('tanggal', [$validated['start_date'], $validated['end_date']]);
+        }
+
+        $items = $query->latest()->get();
+        $hasDateRange = !empty($validated['start_date']) && !empty($validated['end_date']);
+        $period = $hasDateRange
+            ? Carbon::parse($validated['start_date'])->format('d-m-Y').' s.d. '.Carbon::parse($validated['end_date'])->format('d-m-Y')
+            : 'Semua tanggal';
+        $filename = $hasDateRange
+            ? 'laporan-ment-ory-'.$validated['start_date'].'-sd-'.$validated['end_date'].'.csv'
+            : 'laporan-ment-ory-semua-tanggal.csv';
+
+        return response()->streamDownload(function () use ($items, $period, $validated): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                throw new \RuntimeException('Gagal membuka output laporan.');
+            }
+
+            fwrite($output, "\xEF\xBB\xBF");
+
+            $writeRow = static function (array $row) use ($output): void {
+                $row = array_map(static function ($value): string {
+                    $value = (string) ($value ?? '');
+
+                    return preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'".$value : $value;
+                }, $row);
+
+                fputcsv($output, $row, ';', '"', '\\');
+            };
+
+            $writeRow(['MENT-ORY']);
+            $writeRow(['LAPORAN DATA INVENTARIS QUALITY CONTROL']);
+            $writeRow(['Periode laporan', $period]);
+            $writeRow(['Filter status', $validated['status'] ?? 'Semua status']);
+            $writeRow(['Tanggal ekspor', Carbon::now('Asia/Jakarta')->format('d-m-Y H:i:s').' WIB']);
+            $writeRow([]);
+            $writeRow(['No.', 'Nama Barang', 'Nomor WO', 'Barcode', 'Jumlah', 'Deskripsi / Keterangan', 'Tanggal Masuk', 'Status']);
+
+            foreach ($items as $index => $item) {
+                $writeRow([
+                    $index + 1,
+                    $item->nama_barang,
+                    $item->no_seri,
+                    $item->barcode,
+                    $item->jumlah,
+                    $item->keterangan,
+                    Carbon::parse($item->tanggal)->format('d-m-Y'),
+                    $item->status,
+                ]);
+            }
+
+            $writeRow([]);
+            $writeRow(['RINGKASAN LAPORAN']);
+            $writeRow(['Jumlah data barang', $items->count()]);
+            $writeRow(['Total seluruh kuantitas', $items->sum('jumlah')]);
+            $writeRow(['Total barang keluar (Siap Kirim)', $items->where('status', 'Siap Kirim')->sum('jumlah')]);
+            $writeRow(['Periode perhitungan barang keluar', $period]);
+
+            fclose($output);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     // 4. Halaman Jadwal Shalat & Agenda QC
@@ -225,7 +303,7 @@ class InventoryController extends Controller
 
         $item->update($validated);
 
-        return redirect()->route('inventory.show', $item->id)->with('success', 'Data barang berhasil diperbarui!');
+        return redirect()->route('inventory.data')->with('success', 'Data barang berhasil diperbarui!');
     }
 
     // 9. Hapus Barang (Pindah ke Trash)

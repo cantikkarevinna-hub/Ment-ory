@@ -36,7 +36,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <!-- Searchbar Diperpanjang -->
     <form action="{{ route('inventory.data') }}" method="GET" class="position-relative flex-grow-1" style="max-width: 420px;">
-        <input type="text" name="search" class="form-control rounded-pill px-3 py-2 pe-4 text-dark bg-white shadow-sm border" placeholder="Cari barang atau NO Seri..." value="{{ request('search') }}" style="width: 100%; font-size: 14px; border-color: #d1d5db !important;">
+        <input type="text" name="search" class="form-control rounded-pill px-3 py-2 pe-4 text-dark bg-white shadow-sm border" placeholder="Cari barang atau Nomor WO..." value="{{ request('search') }}" style="width: 100%; font-size: 14px; border-color: #d1d5db !important;">
         <i class="bi bi-search position-absolute end-0 top-50 translate-middle-y me-3 text-muted fs-6"></i>
     </form>
 
@@ -60,7 +60,7 @@
             <thead style="background: transparent !important;">
                 <tr class="text-dark fw-bold small text-center" style="background: transparent !important;">
                     <th class="text-start ps-4 pt-2 pb-2" style="width: 20%; background: transparent !important;">Nama Barang</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">NO. Seri</th>
+                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Nomor WO</th>
                     <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Barcode</th>
                     <th class="pt-2 pb-2" style="width: 10%; background: transparent !important;">Jumlah</th>
                     <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Keterangan</th>
@@ -130,8 +130,8 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-semibold small text-secondary">Nomor Seri</label>
-                        <input type="text" name="no_seri" class="form-control rounded-3" placeholder="Contoh: SN-001" required>
+                        <label class="form-label fw-semibold small text-secondary">Nomor WO</label>
+                        <input type="text" name="no_seri" class="form-control rounded-3" placeholder="Contoh: WO-001" required>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-semibold small text-secondary">Barcode</label>

@@ -24,6 +24,17 @@ their own member-only accounts from `/register`; no sample member accounts are s
 Admins can review registered accounts, roles, profile details, last login, and
 inventory summaries from the **Panel Admin** menu.
 
+## System documentation
+
+The system analysis, current and digitalized flowmaps, use case diagram, and ERD
+are available as separate documents in [`docs/README.md`](docs/README.md):
+
+- [`docs/01-ANALISIS-SISTEM.md`](docs/01-ANALISIS-SISTEM.md)
+- [`docs/02-FLOWMAP-BERJALAN.md`](docs/02-FLOWMAP-BERJALAN.md)
+- [`docs/03-FLOWMAP-TERDIGITALISASI.md`](docs/03-FLOWMAP-TERDIGITALISASI.md)
+- [`docs/04-USE-CASE.md`](docs/04-USE-CASE.md)
+- [`docs/05-ERD.md`](docs/05-ERD.md)
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

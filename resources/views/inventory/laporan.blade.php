@@ -45,7 +45,7 @@
             <thead style="background: transparent !important;">
                 <tr class="text-dark fw-bold small text-center" style="background: transparent !important; border-bottom: 1.5px solid #a3a3a3;">
                     <th class="text-start ps-4 pt-2 pb-2" style="width: 20%; background: transparent !important;">Nama Barang</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">NO. Seri</th>
+                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Nomor WO</th>
                     <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Barcode</th>
                     <th class="pt-2 pb-2" style="width: 10%; background: transparent !important;">Jumlah</th>
                     <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Keterangan</th>
@@ -82,9 +82,9 @@
     </div>
 
     <div class="text-end mt-4">
-        <button onclick="window.print()" class="btn px-4 py-2 text-white fw-bold shadow-sm" style="background-color: #557cb8; border-radius: 10px;">
-            Export Excel
-        </button>
+        <a href="{{ route('inventory.laporan.export', request()->query()) }}" class="btn px-4 py-2 text-white fw-bold shadow-sm" style="background-color: #557cb8; border-radius: 10px;">
+            Ekspor Spreadsheet
+        </a>
     </div>
 </div>
 

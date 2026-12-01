@@ -223,7 +223,7 @@ class InventoryDetailPageTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request->url(), '/timings/30-10-2026'));
     }
 
-    public function test_update_item_redirects_to_updated_detail_with_success_message(): void
+    public function test_update_item_redirects_to_inventory_list_with_updated_data_and_success_message(): void
     {
         $item = Item::create([
             'nama_barang' => 'Laptop Lama',
@@ -238,22 +238,28 @@ class InventoryDetailPageTest extends TestCase
         $response = $this->from(route('inventory.show', $item->id))
             ->put(route('inventory.update', $item->id), [
                 'nama_barang' => 'Laptop Baru',
-                'no_seri' => 'SN-010',
+                'no_seri' => 'WO-001',
                 'jumlah' => 4,
                 'tanggal' => '2026-10-06',
                 'status' => 'Siap Kirim',
                 'keterangan' => 'Sudah diperbarui',
             ]);
 
-        $response->assertRedirect(route('inventory.show', $item->id));
+        $response->assertRedirect(route('inventory.data'));
         $response->assertSessionHas('success', 'Data barang berhasil diperbarui!');
         $response->assertSessionHasNoErrors();
         $this->assertDatabaseHas('items', [
             'id' => $item->id,
             'nama_barang' => 'Laptop Baru',
+            'no_seri' => 'WO-001',
             'jumlah' => 4,
             'keterangan' => 'Sudah diperbarui',
         ]);
+
+        $this->get(route('inventory.data'))
+            ->assertOk()
+            ->assertSee('Laptop Baru')
+            ->assertSee('WO-001');
     }
 
     public function test_item_detail_shows_last_updated_at_in_western_indonesia_time(): void

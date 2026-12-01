@@ -18,6 +18,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware('auth')->group(function () {
     Route::get('/', [InventoryController::class, 'index'])->name('inventory.index');
     Route::get('/inventaris', [InventoryController::class, 'data'])->name('inventory.data');
+    Route::get('/laporan/export', [InventoryController::class, 'exportLaporan'])->name('inventory.laporan.export');
     Route::get('/laporan', [InventoryController::class, 'laporan'])->name('inventory.laporan');
     Route::get('/jadwal-shalat', [InventoryController::class, 'jadwal'])->name('inventory.jadwal');
     Route::get('/jadwal-shalat/prayer-times', [InventoryController::class, 'prayerSchedule'])->name('inventory.prayer-schedule');

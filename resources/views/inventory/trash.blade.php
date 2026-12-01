@@ -18,12 +18,12 @@
 <div class="content-card">
     <h5 class="fw-bold text-dark mb-3">List barang yang terhapus</h5>
 
-    <div class="table-box">
-        <table class="table table-custom mb-0">
+    <div class="table-responsive">
+        <table class="table mb-0">
             <thead>
                 <tr class="text-secondary small">
                     <th>Nama Barang</th>
-                    <th>NO. Seri</th>
+                    <th>Nomor WO</th>
                     <th>Barcode</th>
                     <th>Jumlah</th>
                     <th>Keterangan</th>

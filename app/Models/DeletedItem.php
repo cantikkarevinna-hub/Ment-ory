@@ -19,6 +19,5 @@ class DeletedItem extends Model
         'keterangan',
         'tanggal',
         'status',
-        'deleted_at',
     ];
 }
