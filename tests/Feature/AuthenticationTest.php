@@ -11,47 +11,72 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_is_redirected_to_login_and_can_view_registration(): void
+    public function test_guest_is_redirected_to_login_and_public_registration_is_unavailable(): void
     {
         $this->get(route('inventory.index'))->assertRedirect(route('login'));
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Masuk ke akun')
-            ->assertSee('href="'.route('register').'"', false)
+            ->assertDontSee('Buat akun anggota')
             ->assertDontSee('data-bs-toggle="modal"', false);
-        $this->get(route('register'))
-            ->assertOk()
-            ->assertSee('Daftar akun anggota')
-            ->assertSee('name="password_confirmation"', false);
+        $this->get('/register')->assertNotFound();
+        $this->post('/register')->assertNotFound();
     }
 
-    public function test_registration_creates_member_account_and_returns_to_login_without_authenticating(): void
+    public function test_admin_can_create_member_accounts_and_reset_their_password(): void
     {
-        $response = $this->post(route('register.store'), [
+        $admin = User::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password-admin-123',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.members.store'), [
             'name' => 'Anggota Baru',
             'email' => 'anggota@example.test',
             'password' => 'password-anggota-123',
             'password_confirmation' => 'password-anggota-123',
             'role' => 'admin',
-        ]);
+        ])->assertRedirect(route('admin.dashboard', ['role' => 'member']));
 
-        $response->assertRedirect(route('login'));
-        $this->assertGuest();
         $this->assertDatabaseHas('users', [
             'name' => 'Anggota Baru',
             'email' => 'anggota@example.test',
             'role' => 'member',
-            'last_login_at' => null,
         ]);
-        $response->assertSessionHas('success', 'Akun anggota berhasil dibuat. Silakan login.');
-        $this->assertDatabaseMissing('users', ['role' => 'admin']);
+        $member = User::where('email', 'anggota@example.test')->firstOrFail();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password-anggota-123', $member->password));
 
-        $this->post(route('login.store'), [
-            'email' => 'anggota@example.test',
-            'password' => 'password-anggota-123',
-        ])->assertRedirect(route('inventory.index'));
+        $this->put(route('admin.members.password.update', $member), [
+            'password' => 'password-baru-anggota-123',
+            'password_confirmation' => 'password-baru-anggota-123',
+        ])->assertRedirect(route('admin.dashboard', ['role' => 'member']));
 
-        $this->assertAuthenticatedAs(User::where('email', 'anggota@example.test')->firstOrFail());
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password-baru-anggota-123', $member->fresh()->password));
+    }
+
+    public function test_only_admin_can_create_members_or_reset_member_passwords(): void
+    {
+        $member = User::create([
+            'name' => 'Anggota',
+            'email' => 'member@example.test',
+            'password' => 'password-member-123',
+            'role' => 'member',
+        ]);
+
+        $this->actingAs($member)->post(route('admin.members.store'), [
+            'name' => 'Anggota Baru',
+            'email' => 'baru@example.test',
+            'password' => 'password-baru-123',
+            'password_confirmation' => 'password-baru-123',
+        ])->assertForbidden();
+
+        $this->put(route('admin.members.password.update', $member), [
+            'password' => 'password-baru-123',
+            'password_confirmation' => 'password-baru-123',
+        ])->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'baru@example.test']);
     }
 
     public function test_member_cannot_open_admin_dashboard(): void

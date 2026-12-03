@@ -15,6 +15,5 @@ class QcEvent extends Model
         'title',
         'event_date',
         'event_time',
-        'created_by',
     ];
 }

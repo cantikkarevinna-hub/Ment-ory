@@ -166,30 +166,42 @@
 </div>
 
 <!-- Box Abu-abu Utama -->
-<div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 350px;">
+<div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 480px;">
     <div class="table-responsive">
-        <table class="table table-borderless align-middle mb-0" style="border-collapse: separate; border-spacing: 0 8px;">
+        <table class="table table-borderless align-middle mb-0 tabel-barang">
+            <colgroup>
+                <col class="kolom-nama">
+                <col class="kolom-customer">
+                <col class="kolom-wo">
+                <col class="kolom-barcode">
+                <col class="kolom-jumlah">
+                <col class="kolom-keterangan">
+                <col class="kolom-tanggal">
+                <col class="kolom-status">
+            </colgroup>
             <thead style="background: transparent !important;">
-                <tr class="text-dark fw-bold small text-center" style="background: transparent !important;">
-                    <th class="text-start ps-4 pt-2 pb-2" style="width: 20%; background: transparent !important;">Nama Barang</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Nomor WO</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Barcode</th>
-                    <th class="pt-2 pb-2" style="width: 10%; background: transparent !important;">Jumlah</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Keterangan</th>
-                    <th class="pt-2 pb-2" style="width: 13%; background: transparent !important;">Tanggal</th>
-                    <th class="pt-2 pb-2" style="width: 12%; background: transparent !important;">Status</th>
+                <tr class="text-dark fw-bold" style="background: transparent !important;">
+                    <th class="kolom-nama">Nama Barang</th>
+                    <th class="kolom-customer">Customer</th>
+                    <th class="kolom-wo">Nomor WO</th>
+                    <th class="kolom-barcode">Barcode</th>
+                    <th class="kolom-jumlah">Jumlah</th>
+                    <th class="kolom-keterangan">Keterangan</th>
+                    <th class="kolom-tanggal">Tanggal</th>
+                    <th class="kolom-status">Status</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($items->take(5) as $item)
-                <tr class="bg-white text-center shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
-                    <td class="fw-bold text-start ps-4 py-2" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">{{ $item->nama_barang }}</td>
-                    <td>{{ $item->no_seri }}</td>
-                    <td>{{ $item->barcode }}</td>
-                    <td>{{ $item->jumlah }}</td>
-                    <td>{{ $item->keterangan ?? '-' }}</td>
-                    <td>{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
-                    <td class="pe-3" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                <tr class="bg-white shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
+                    <td class="kolom-nama fw-bold">{{ $item->nama_barang }}</td>
+                    <td class="kolom-customer">{{ $item->customer ?? '-' }}</td>
+                    <td class="kolom-wo">{{ $item->no_seri }}</td>
+                    <td class="kolom-barcode">{{ $item->barcode }}</td>
+                    <td class="kolom-jumlah">{{ $item->jumlah }}</td>
+                    <td class="kolom-keterangan">{{ $item->keterangan ?? '-' }}</td>
+                    <td class="kolom-tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                    <td class="kolom-status">
                         @if($item->status == 'Siap Kirim')
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #dcfce7; color: #15803d !important; border-radius: 6px; font-size: 12px;">Siap Kirim</span>
                         @elseif($item->status == 'Bermasalah')
@@ -200,8 +212,8 @@
                     </td>
                 </tr>
                 @empty
-                <tr class="bg-white text-center shadow-sm">
-                    <td colspan="7" class="py-4 text-muted" style="border-radius: 10px;">Belum ada barang masuk.</td>
+                <tr class="bg-white shadow-sm">
+                    <td colspan="8" class="py-4 text-muted" style="border-radius: 10px;">Belum ada barang masuk.</td>
                 </tr>
                 @endforelse
             </tbody>

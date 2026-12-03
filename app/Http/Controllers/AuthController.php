@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,31 +33,6 @@ class AuthController extends Controller
         return redirect()->route(
             $request->user()->isAdmin() ? 'admin.dashboard' : 'inventory.index'
         );
-    }
-
-    public function registerForm(): View
-    {
-        return view('auth.register');
-    }
-
-    public function register(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:10', 'confirmed'],
-        ]);
-
-        User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'role' => 'member',
-        ]);
-
-        return redirect()
-            ->route('login')
-            ->with('success', 'Akun anggota berhasil dibuat. Silakan login.');
     }
 
     public function logout(Request $request): RedirectResponse

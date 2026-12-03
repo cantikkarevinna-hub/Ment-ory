@@ -1,6 +1,6 @@
 # Dokumentasi Sistem Ment-ory
 
-Dokumentasi ini merupakan hasil analisis kode dan alur sistem **Ment-ory**, aplikasi manajemen inventaris dan Quality Control (QC) berbasis Laravel.
+Dokumentasi ini merupakan hasil analisis kode dan alur sistem **Ment-ory**, aplikasi manajemen inventaris dan Quality Control (QC) berbasis Laravel. Guest hanya dapat login; akun anggota dibuat oleh admin dari Panel Admin.
 
 Dokumen dipisah per kebutuhan agar mudah dilampirkan pada laporan PKL:
 
@@ -41,4 +41,4 @@ Diagram juga dapat dilihat dengan cara berikut:
 
 ## Ringkasan Singkat
 
-**Ment-ory** mencatat barang masuk, status QC (`Belum dicek`, `Siap Kirim`, `Bermasalah`), laporan, barang terhapus, agenda QC, jadwal shalat, profil pengguna, dan monitoring akun oleh admin. Semua halaman utama memerlukan login. Registrasi publik hanya membuat akun `member`; akun `admin` dibuat melalui perintah CLI `php artisan app:create-admin`.
+**Ment-ory** mencatat barang masuk beserta audit pembuat/pengubah, status QC (`Belum dicek`, `Siap Kirim`, `Bermasalah`), laporan, barang terhapus beserta audit penghapus, agenda QC, jadwal shalat, profil pengguna, dan pengelolaan akun oleh admin. Semua halaman utama memerlukan login. Akun `member` dibuat admin di Panel Admin; akun `admin` dibuat melalui perintah CLI `php artisan app:create-admin`.

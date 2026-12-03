@@ -13,7 +13,7 @@
 | Autentikasi | Session login bawaan Laravel, role `admin` dan `member` |
 | Layanan eksternal | API Aladhan untuk jadwal shalat (koordinat Karawang Barat) |
 | Build frontend | Tidak menggunakan Vite/npm; CSS dan JavaScript ditulis langsung pada layout/view |
-| Pengujian | PHPUnit — 20 test, 134 assertion, seluruhnya lulus |
+| Pengujian | PHPUnit — jalankan `php artisan test` untuk hasil terkini |
 
 Tujuan sistem: menyatukan pencatatan barang masuk, hasil pemeriksaan QC, laporan, riwayat barang terhapus, agenda QC, dan jadwal shalat dalam satu aplikasi berbasis web.
 
@@ -24,9 +24,9 @@ Tujuan sistem: menyatukan pencatatan barang masuk, hasil pemeriksaan QC, laporan
 | Folder/File | Isi dan fungsi |
 |-------------|----------------|
 | `app/Console/Commands/CreateAdminUser.php` | Perintah `php artisan app:create-admin` untuk membuat akun admin atau menaikkan akun menjadi admin. |
-| `app/Http/Controllers/AuthController.php` | Login, registrasi anggota, logout, dan pencatatan `last_login_at`. |
-| `app/Http/Controllers/InventoryController.php` | Dashboard, data inventaris, detail, CRUD barang, laporan, jadwal shalat, agenda QC, trash/restore, dan profil. |
-| `app/Http/Controllers/AdminController.php` | Panel admin: statistik akun, filter role, daftar akun, dan jumlah agenda QC. |
+| `app/Http/Controllers/AuthController.php` | Login, logout, dan pencatatan `last_login_at`. |
+| `app/Http/Controllers/InventoryController.php` | Dashboard, data inventaris, audit CRUD barang, laporan, jadwal shalat, agenda QC, trash/restore, dan profil. |
+| `app/Http/Controllers/AdminController.php` | Panel admin: statistik akun, filter role, daftar akun, membuat akun anggota, reset password anggota, dan jumlah agenda QC. |
 | `app/Http/Middleware/EnsureUserIsAdmin.php` | Membatasi route panel admin hanya untuk role `admin`. |
 | `app/Models/User.php` | Model pengguna: role, profil, foto, dan `last_login_at`. |
 | `app/Models/Item.php` | Model barang inventaris. |
@@ -40,7 +40,7 @@ Tujuan sistem: menyatukan pencatatan barang masuk, hasil pemeriksaan QC, laporan
 | `database/seeders/DatabaseSeeder.php` | Seeder kosong; akun dibuat lewat registrasi atau perintah admin. |
 | `public/` | Entry point Laravel, `.htaccess`, `robots.txt`, dan favicon. |
 | `resources/views/layouts/` | Layout utama aplikasi (`app`) dan layout autentikasi (`auth`). |
-| `resources/views/auth/` | Halaman login dan registrasi. |
+| `resources/views/auth/` | Halaman login. |
 | `resources/views/inventory/` | Dashboard, data inventaris, detail, laporan, jadwal, trash, dan profil. |
 | `resources/views/admin/` | Dashboard panel admin. |
 | `resources/views/partials/` | Tombol profil yang dipakai ulang di beberapa halaman. |
@@ -56,9 +56,9 @@ Tujuan sistem: menyatukan pencatatan barang masuk, hasil pemeriksaan QC, laporan
 
 | Aktor | Hak akses |
 |-------|-----------|
-| **Guest** | Melihat halaman login dan mendaftarkan akun anggota. |
+| **Guest** | Hanya dapat mengakses halaman login. |
 | **Anggota (`member`)** | Dashboard, data inventaris, tambah/ubah/hapus barang, laporan, jadwal shalat, CRUD agenda QC, trash/restore, dan profil. |
-| **Admin (`admin`)** | Semua hak anggota, ditambah Panel Admin untuk melihat statistik akun, memfilter role, dan memantau akun terdaftar. |
+| **Admin (`admin`)** | Semua hak anggota, ditambah Panel Admin untuk memantau akun, membuat akun anggota, dan mereset password anggota. |
 | **Sistem eksternal (API Aladhan)** | Menyediakan jadwal shalat berdasarkan tanggal, koordinat Karawang Barat, dan timezone `Asia/Jakarta`. |
 
 Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang sudah login dapat mengubah atau menghapus semua barang. Role `admin` hanya membatasi akses ke Panel Admin.
@@ -73,7 +73,7 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 2. Login memvalidasi email dan password. Jika gagal, pengguna kembali ke form dengan pesan error.
 3. Jika berhasil, session diregenerasi dan kolom `last_login_at` diperbarui.
 4. Admin diarahkan ke `/admin`; anggota diarahkan ke dashboard `/`.
-5. Registrasi selalu membuat role `member`; role tidak dapat dikirim dari form.
+5. Admin membuat akun anggota dari Panel Admin; role selalu ditetapkan server sebagai `member`.
 6. Logout menghapus session dan mengembalikan pengguna ke halaman login.
 
 ### 4.2 Dashboard
@@ -88,16 +88,19 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 
 - Pencarian berdasarkan `nama_barang` atau `no_seri`.
 - Filter status dan pagination 10 data per halaman.
-- Tambah barang memvalidasi nama, nomor seri unik, jumlah minimal 1, tanggal, dan status.
+- Tambah barang memvalidasi nama, nomor seri unik, customer wajib (maksimal 255 karakter), jumlah minimal 1, tanggal, dan status.
+- Customer ditampilkan pada tabel dashboard, data inventaris, laporan, trash, dan detail; customer kosong pada data lama ditampilkan sebagai `-`.
+- Audit pembuat/pengubah disimpan sebagai foreign key nullable ke `users`; baris lama tanpa akun audit ditampilkan sebagai `-`.
 - Klik baris membuka halaman detail; tombol hapus memindahkan barang ke trash.
 - Detail barang dapat diubah atau dihapus.
 
 ### 4.4 Hapus dan Trash Bin
 
 - Hapus barang tidak langsung menghapus permanen.
-- Data disalin ke tabel `deleted_items`, lalu baris di `items` dihapus.
+- Data termasuk customer disalin ke tabel `deleted_items`, lalu baris di `items` dihapus.
+- Snapshot mempertahankan pembuat/pengubah dan mencatat akun penghapus; foreign key menjadi NULL jika akun terkait dihapus.
 - Halaman trash menampilkan snapshot barang terhapus.
-- Restore membuat ulang baris `items` jika `no_seri` belum dipakai, lalu menghapus snapshot dari trash.
+- Restore membuat ulang baris `items` beserta customer jika `no_seri` belum dipakai, lalu menghapus snapshot dari trash.
 - Jika `no_seri` sudah dipakai, restore ditolak dan snapshot tetap tersimpan.
 - Tidak ada fitur hapus permanen dari trash.
 
@@ -107,6 +110,7 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 - Menampilkan total barang masuk (`sum(jumlah)`) dan total barang keluar (jumlah berstatus `Siap Kirim`).
 - Tabel laporan dapat diklik menuju detail barang.
 - Tombol **Export Excel** saat ini menjalankan `window.print()`, belum menghasilkan file Excel asli.
+- Ekspor CSV menempatkan customer setelah nama barang, memakai `-` jika kosong, serta memuat nama pembuat, pengubah terakhir, dan waktu pembaruan dalam WIB.
 - Diagram donat pada halaman laporan masih memakai angka statis `89%` dan `1%`.
 
 ### 4.6 Jadwal Shalat dan Agenda QC
@@ -115,7 +119,7 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 - Memilih tanggal akan memanggil endpoint `/jadwal-shalat/prayer-times`.
 - Jadwal shalat diambil dari API Aladhan, lalu di-cache 30 hari per tanggal.
 - Agenda QC dapat ditambah, diubah, dan dihapus permanen (tidak masuk trash).
-- `created_by` menyimpan **nama pengguna** dalam bentuk string, bukan foreign key.
+- `created_by` dan `updated_by` menyimpan nama pengguna dalam bentuk string, bukan foreign key.
 - Tombol alarm pada daftar jadwal shalat baru bersifat visual (belum ada notifikasi nyata).
 
 ### 4.7 Profil
@@ -123,7 +127,7 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 - Menampilkan nama, email login, lokasi tugas, telepon, role, dan foto.
 - Pengguna dapat mengubah nama, lokasi, telepon, dan foto.
 - Email dan role tidak dapat diubah dari halaman profil.
-- Foto disimpan di disk `public` (`storage/app/public/profiles`), sehingga memerlukan `php artisan storage:link`.
+- Foto disimpan di disk `public` (`storage/app/public/profiles`) dan disajikan melalui route aplikasi ber-middleware `auth`; symlink storage tidak diperlukan.
 - Foto lama dihapus dari storage saat foto baru diunggah.
 
 ### 4.8 Panel Admin
@@ -131,7 +135,7 @@ Catatan penting: **tidak ada kepemilikan data per barang**. Semua pengguna yang 
 - Menampilkan jumlah akun, jumlah admin, jumlah anggota, dan jumlah agenda QC.
 - Daftar akun dapat difilter berdasarkan role dan dipaginasi 15 data.
 - Menampilkan nama, email, role, lokasi tugas, telepon, waktu registrasi, dan login terakhir (WIB).
-- Panel admin masih **read-only**: belum ada aksi ubah role, nonaktifkan akun, atau reset password.
+- Admin dapat membuat akun anggota dan mereset password anggota dengan panjang minimal 12 karakter serta konfirmasi. Ubah role dan nonaktifkan akun belum tersedia.
 
 ---
 
@@ -143,26 +147,28 @@ Seluruh route berikut berada di `routes/web.php`.
 |----|--------|-----|------|------------|------------|
 | 1 | GET | `/login` | `login` | `AuthController@loginForm` | `guest` |
 | 2 | POST | `/login` | `login.store` | `AuthController@login` | `guest`, `throttle:5,1` |
-| 3 | GET | `/register` | `register` | `AuthController@registerForm` | `guest` |
-| 4 | POST | `/register` | `register.store` | `AuthController@register` | `guest`, `throttle:5,1` |
-| 5 | POST | `/logout` | `logout` | `AuthController@logout` | `auth` |
-| 6 | GET | `/` | `inventory.index` | `InventoryController@index` | `auth` |
-| 7 | GET | `/inventaris` | `inventory.data` | `InventoryController@data` | `auth` |
-| 8 | GET | `/inventaris/{id}` | `inventory.show` | `InventoryController@show` | `auth` |
-| 9 | POST | `/inventory/store` | `inventory.store` | `InventoryController@store` | `auth` |
-| 10 | PUT | `/inventory/update/{id}` | `inventory.update` | `InventoryController@update` | `auth` |
-| 11 | DELETE | `/inventory/destroy/{id}` | `inventory.destroy` | `InventoryController@destroy` | `auth` |
-| 12 | GET | `/laporan` | `inventory.laporan` | `InventoryController@laporan` | `auth` |
-| 13 | GET | `/jadwal-shalat` | `inventory.jadwal` | `InventoryController@jadwal` | `auth` |
-| 14 | GET | `/jadwal-shalat/prayer-times` | `inventory.prayer-schedule` | `InventoryController@prayerSchedule` | `auth` |
-| 15 | POST | `/qc-event/store` | `qc.store` | `InventoryController@storeQcEvent` | `auth` |
-| 16 | PUT | `/qc-event/{event}` | `qc.update` | `InventoryController@updateQcEvent` | `auth` |
-| 17 | DELETE | `/qc-event/{event}` | `qc.destroy` | `InventoryController@destroyQcEvent` | `auth` |
-| 18 | GET | `/trash` | `inventory.trash` | `InventoryController@trash` | `auth` |
-| 19 | POST | `/trash/{id}/restore` | `inventory.restore` | `InventoryController@restore` | `auth` |
-| 20 | GET | `/profile` | `inventory.profile` | `InventoryController@profile` | `auth` |
-| 21 | PUT | `/profile` | `inventory.profile.update` | `InventoryController@updateProfile` | `auth` |
+| 3 | POST | `/logout` | `logout` | `AuthController@logout` | `auth` |
+| 4 | GET | `/` | `inventory.index` | `InventoryController@index` | `auth` |
+| 5 | GET | `/inventaris` | `inventory.data` | `InventoryController@data` | `auth` |
+| 6 | GET | `/inventaris/{id}` | `inventory.show` | `InventoryController@show` | `auth` |
+| 7 | POST | `/inventory/store` | `inventory.store` | `InventoryController@store` | `auth` |
+| 8 | PUT | `/inventory/update/{id}` | `inventory.update` | `InventoryController@update` | `auth` |
+| 9 | DELETE | `/inventory/destroy/{id}` | `inventory.destroy` | `InventoryController@destroy` | `auth` |
+| 10 | GET | `/laporan` | `inventory.laporan` | `InventoryController@laporan` | `auth` |
+| 11 | GET | `/laporan/export` | `inventory.laporan.export` | `InventoryController@exportLaporan` | `auth` |
+| 12 | GET | `/jadwal-shalat` | `inventory.jadwal` | `InventoryController@jadwal` | `auth` |
+| 13 | GET | `/jadwal-shalat/prayer-times` | `inventory.prayer-schedule` | `InventoryController@prayerSchedule` | `auth` |
+| 14 | POST | `/qc-event/store` | `qc.store` | `InventoryController@storeQcEvent` | `auth` |
+| 15 | PUT | `/qc-event/{event}` | `qc.update` | `InventoryController@updateQcEvent` | `auth` |
+| 16 | DELETE | `/qc-event/{event}` | `qc.destroy` | `InventoryController@destroyQcEvent` | `auth` |
+| 17 | GET | `/trash` | `inventory.trash` | `InventoryController@trash` | `auth` |
+| 18 | POST | `/trash/{id}/restore` | `inventory.restore` | `InventoryController@restore` | `auth` |
+| 19 | GET | `/profile` | `inventory.profile` | `InventoryController@profile` | `auth` |
+| 20 | PUT | `/profile` | `inventory.profile.update` | `InventoryController@updateProfile` | `auth` |
+| 21 | GET | `/foto-profil/{user}` | `profile.photo` | Route file response | `auth` |
 | 22 | GET | `/admin` | `admin.dashboard` | `AdminController@index` | `auth`, `admin` |
+| 23 | POST | `/admin/members` | `admin.members.store` | `AdminController@storeMember` | `auth`, `admin` |
+| 24 | PUT | `/admin/members/{user}/password` | `admin.members.password.update` | `AdminController@resetMemberPassword` | `auth`, `admin` |
 
 Tambahan: route health check `/up` disediakan otomatis oleh konfigurasi Laravel.
 
@@ -175,9 +181,10 @@ Tambahan: route health check `/up` disediakan otomatis oleh konfigurasi Laravel.
 | Status barang | Enum database: `Belum dicek`, `Siap Kirim`, `Bermasalah`. |
 | Nomor seri unik | Validasi `unique:items,no_seri` saat tambah/ubah. Belum ada unique constraint di database. |
 | Jumlah barang | Integer minimal 1. |
-| Registrasi | Password minimal 10 karakter dan harus dikonfirmasi; role selalu `member`. |
+| Customer | Wajib diisi, string maksimal 255 karakter; data lama yang kosong ditampilkan sebagai `-`. |
+| Akun anggota | Dibuat admin, password minimal 12 karakter dan harus dikonfirmasi; role selalu `member`. |
 | Akun admin | Dibuat/dipromosikan melalui `php artisan app:create-admin`; password minimal 12 karakter. |
-| Throttle | Login dan registrasi dibatasi 5 percobaan per menit. |
+| Throttle | Login dibatasi 5 percobaan per menit. |
 | Restore | Ditolak jika `no_seri` sudah dipakai barang aktif. |
 | Hapus barang | Selalu menjadi snapshot di `deleted_items`; tidak ada hapus permanen. |
 | Agenda QC | Dihapus permanen; tidak masuk trash. |
@@ -206,12 +213,12 @@ Temuan berikut dicatat sebagai bahan perbaikan lanjutan dan **tidak mengubah fit
 2. **Diagram laporan masih statis.** Persentase `89%` dan `1%` ditulis langsung di Blade.
 3. **Tombol Export Excel hanya mencetak.** `window.print()` tidak menghasilkan file Excel.
 4. **Tombol alarm jadwal shalat hanya visual.** Belum ada notifikasi/pengingat nyata.
-5. **Pencarian + filter status berpotensi tidak akurat.** Rangkaian `where(...)->orWhere(...)` lalu `where('status')` dapat menghasilkan presedensi SQL yang tidak sesuai maksud.
+5. **Pencarian + filter status.** Kondisi nama/nomor seri dikelompokkan agar filter tetap berlaku untuk seluruh hasil pencarian.
 6. **`no_seri` belum unique di database.** Validasi hanya di level aplikasi sehingga duplikasi masih mungkin terjadi pada request bersamaan.
-7. **Agenda QC tidak terhubung ke user.** `created_by` berupa string sehingga perubahan nama pengguna tidak memperbarui riwayat agenda.
+7. **Agenda QC menyimpan nama pembuat/pengubah sebagai teks.** `created_by` dan `updated_by` bukan foreign key sehingga perubahan nama pengguna tidak memperbarui riwayat.
 8. **Trash tidak memiliki hapus permanen.** Data `deleted_items` akan terus bertambah.
 9. **Belum ada otorisasi per data.** Semua user login dapat mengubah/menghapus semua barang.
-10. **Panel admin masih read-only.** Belum ada ubah role, nonaktifkan akun, atau reset password.
+10. **Panel admin mengelola akun anggota.** Admin dapat membuat akun anggota dan mengatur password baru; perubahan role dan penonaktifan akun belum tersedia.
 11. **Ketergantungan API eksternal.** Jika Aladhan API gagal, jadwal shalat menampilkan pesan fallback.
 12. **Tabel `profiles` sebelumnya tidak terpakai.** Tabel dan migrasinya sudah dihapus; profil kini konsisten memakai tabel `users`.
 

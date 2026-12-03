@@ -4,7 +4,7 @@
 
 | Aktor | Jenis | Deskripsi |
 |-------|-------|-----------|
-| **Guest** | Primer | Pengguna yang belum login. Hanya dapat login atau mendaftar akun anggota. |
+| **Guest** | Primer | Pengguna yang belum login. Hanya dapat login. |
 | **Anggota** | Primer | Pengguna dengan role `member`. Mengelola inventaris, laporan, jadwal, agenda, trash, dan profil. |
 | **Admin** | Primer | Pengguna dengan role `admin`. Memiliki seluruh hak anggota ditambah Panel Admin. |
 | **API Aladhan** | Sekunder | Layanan eksternal yang menyediakan jadwal shalat. |
@@ -21,7 +21,6 @@ flowchart LR
     subgraph SISTEM["Sistem Ment-ory"]
         direction TB
         UC01([UC-01 Login])
-        UC02([UC-02 Registrasi anggota])
         UC03([UC-03 Logout])
         UC04([UC-04 Melihat dashboard])
         UC05([UC-05 Mencari & memfilter inventaris])
@@ -40,7 +39,6 @@ flowchart LR
     end
 
     Guest --> UC01
-    Guest --> UC02
 
     Anggota --> UC01
     Anggota --> UC03
@@ -73,7 +71,6 @@ Catatan: garis putus-putus `Admin -.-> Anggota` menunjukkan **generalisasi aktor
 | ID | Use Case | Aktor | Deskripsi | Route/Halaman |
 |----|----------|-------|-----------|---------------|
 | UC-01 | Login | Guest, Anggota, Admin | Memvalidasi email/password, memperbarui `last_login_at`, lalu mengarahkan sesuai role. | `/login` |
-| UC-02 | Registrasi anggota | Guest | Membuat akun baru dengan role `member`. | `/register` |
 | UC-03 | Logout | Anggota, Admin | Mengakhiri session dan kembali ke login. | `POST /logout` |
 | UC-04 | Melihat dashboard | Anggota, Admin | Melihat total stok, status, riwayat input, agenda, dan jadwal shalat berikutnya. | `/` |
 | UC-05 | Mencari & memfilter inventaris | Anggota, Admin | Mencari berdasarkan nama/no_seri dan memfilter status. | `/inventaris` |
@@ -150,7 +147,6 @@ Catatan: garis putus-putus `Admin -.-> Anggota` menunjukkan **generalisasi aktor
 | Use Case | Guest | Anggota | Admin | API Aladhan |
 |----------|:-----:|:-------:|:-----:|:-----------:|
 | UC-01 Login | ✓ | ✓ | ✓ | — |
-| UC-02 Registrasi anggota | ✓ | — | — | — |
 | UC-03 Logout | — | ✓ | ✓ | — |
 | UC-04 Dashboard | — | ✓ | ✓ | — |
 | UC-05 Cari/filter inventaris | — | ✓ | ✓ | — |

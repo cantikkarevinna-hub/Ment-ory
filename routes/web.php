@@ -3,14 +3,13 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventoryController;
+use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
-
-    Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -28,6 +27,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [InventoryController::class, 'profile'])->name('inventory.profile');
     Route::put('/profile', [InventoryController::class, 'updateProfile'])->name('inventory.profile.update');
+    Route::get('/foto-profil/{user}', function (User $user) {
+        abort_unless($user->photo_path && Storage::disk('public')->exists($user->photo_path), 404);
+
+        return Storage::disk('public')->response($user->photo_path);
+    })->name('profile.photo');
 
     Route::post('/inventory/store', [InventoryController::class, 'store'])->name('inventory.store');
     Route::put('/inventory/update/{id}', [InventoryController::class, 'update'])->name('inventory.update');
@@ -41,4 +45,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])
         ->middleware('admin')
         ->name('admin.dashboard');
+    Route::post('/admin/members', [AdminController::class, 'storeMember'])
+        ->middleware('admin')
+        ->name('admin.members.store');
+    Route::put('/admin/members/{user}/password', [AdminController::class, 'resetMemberPassword'])
+        ->middleware('admin')
+        ->name('admin.members.password.update');
 });

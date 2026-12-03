@@ -18,6 +18,159 @@
             font-size: 13px;
             line-height: 1.25;
         }
+
+        .tabel-barang {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .tabel-barang thead th {
+            padding: .4rem .3rem;
+            font-size: .85rem;
+            font-weight: 700;
+            text-align: left;
+            vertical-align: middle;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+
+        .tabel-barang tbody td {
+            padding: .4rem .3rem;
+            font-size: .8rem;
+            line-height: 1.25;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .tabel-barang .kolom-nama {
+            text-align: left;
+        }
+
+        .tabel-barang .kolom-customer {
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .tabel-barang .kolom-wo,
+        .tabel-barang .kolom-jumlah,
+        .tabel-barang .kolom-status {
+            text-align: center;
+        }
+
+        .tabel-barang .kolom-jumlah {
+            padding-right: 2rem;
+        }
+
+        .tabel-barang .kolom-wo,
+        .tabel-barang .kolom-barcode,
+        .tabel-barang .kolom-tanggal {
+            white-space: nowrap;
+        }
+
+        .tabel-barang tbody .kolom-keterangan,
+        .tabel-barang tbody .kolom-customer {
+            font-size: .75rem;
+            text-align: left;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .tabel-barang tbody tr > td:first-child {
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .tabel-barang tbody tr > td:last-child {
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        .tabel-barang .kolom-aksi {
+            text-align: left;
+        }
+
+        .tabel-barang col.kolom-nama {
+            width: 16%;
+        }
+
+        .tabel-barang col.kolom-customer {
+            width: 9%;
+        }
+
+        .tabel-barang col.kolom-wo {
+            width: 11%;
+        }
+
+        .tabel-barang col.kolom-barcode {
+            width: 14%;
+        }
+
+        .tabel-barang col.kolom-jumlah {
+            width: 10%;
+        }
+
+        .tabel-barang col.kolom-keterangan {
+            width: 12%;
+        }
+
+        .tabel-barang col.kolom-tanggal {
+            width: 10%;
+        }
+
+        .tabel-barang col.kolom-status {
+            width: 18%;
+        }
+
+        .tabel-barang tbody tr.bg-white > td {
+            background-color: #fff;
+        }
+
+        .tabel-barang--aksi col.kolom-nama {
+            width: 16%;
+        }
+
+        .tabel-barang--aksi col.kolom-customer {
+            width: 9%;
+        }
+
+        .tabel-barang--aksi col.kolom-wo {
+            width: 11%;
+        }
+
+        .tabel-barang--aksi col.kolom-barcode {
+            width: 14%;
+        }
+
+        .tabel-barang--aksi col.kolom-jumlah {
+            width: 10%;
+        }
+
+        .tabel-barang--aksi col.kolom-keterangan {
+            width: 12%;
+        }
+
+        .tabel-barang--aksi col.kolom-tanggal {
+            width: 10%;
+        }
+
+        .tabel-barang--aksi col.kolom-status,
+        .tabel-barang--aksi col.kolom-deleter {
+            width: 9%;
+        }
+
+        .tabel-barang--aksi col.kolom-aksi {
+            width: 9%;
+        }
+
+        @media (max-width: 1199.98px) {
+            .tabel-barang {
+                min-width: 1000px;
+            }
+        }
         
         /* Area Kolom Sidebar Menyatu dengan Warna Abu-abu Body */
         .sidebar-wrapper {

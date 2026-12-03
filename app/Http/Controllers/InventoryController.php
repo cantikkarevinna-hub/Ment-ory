@@ -22,11 +22,13 @@ class InventoryController extends Controller
         $query = Item::query();
 
         if ($request->has('search') && $request->search != '') {
-            $query->where('nama_barang', 'like', '%' . $request->search . '%')
-                  ->orWhere('no_seri', 'like', '%' . $request->search . '%');
+            $query->where(function ($query) use ($request) {
+                $query->where('nama_barang', 'like', '%' . $request->search . '%')
+                    ->orWhere('no_seri', 'like', '%' . $request->search . '%');
+            });
         }
 
-        $items = $query->latest()->get();
+        $items = $query->with(['creator', 'updater'])->latest()->get();
         $qcEvents = QcEvent::orderBy('event_date', 'asc')->get();
         $now = Carbon::now('Asia/Jakarta');
         $prayerSchedule = $this->getPrayerSchedule($now);
@@ -40,15 +42,17 @@ class InventoryController extends Controller
         $query = Item::query();
 
         if ($request->has('search') && $request->search != '') {
-            $query->where('nama_barang', 'like', '%' . $request->search . '%')
-                  ->orWhere('no_seri', 'like', '%' . $request->search . '%');
+            $query->where(function ($query) use ($request) {
+                $query->where('nama_barang', 'like', '%' . $request->search . '%')
+                    ->orWhere('no_seri', 'like', '%' . $request->search . '%');
+            });
         }
 
         if ($request->has('status') && $request->status != '') {
             $query->where('status', $request->status);
         }
 
-        $items = $query->latest()->paginate(10);
+        $items = $query->with(['creator', 'updater'])->latest()->paginate(10);
 
         return view('inventory.data', compact('items'));
     }
@@ -66,7 +70,7 @@ class InventoryController extends Controller
             $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
         }
 
-        $items = $query->latest()->get();
+        $items = $query->with(['creator', 'updater'])->latest()->get();
 
         return view('inventory.laporan', compact('items'));
     }
@@ -89,7 +93,7 @@ class InventoryController extends Controller
             $query->whereBetween('tanggal', [$validated['start_date'], $validated['end_date']]);
         }
 
-        $items = $query->latest()->get();
+        $items = $query->with(['creator', 'updater'])->latest()->get();
         $hasDateRange = !empty($validated['start_date']) && !empty($validated['end_date']);
         $period = $hasDateRange
             ? Carbon::parse($validated['start_date'])->format('d-m-Y').' s.d. '.Carbon::parse($validated['end_date'])->format('d-m-Y')
@@ -122,18 +126,35 @@ class InventoryController extends Controller
             $writeRow(['Filter status', $validated['status'] ?? 'Semua status']);
             $writeRow(['Tanggal ekspor', Carbon::now('Asia/Jakarta')->format('d-m-Y H:i:s').' WIB']);
             $writeRow([]);
-            $writeRow(['No.', 'Nama Barang', 'Nomor WO', 'Barcode', 'Jumlah', 'Deskripsi / Keterangan', 'Tanggal Masuk', 'Status']);
+            $writeRow([
+                'No.',
+                'Nama Barang',
+                'Customer',
+                'Nomor WO',
+                'Barcode',
+                'Jumlah',
+                'Deskripsi / Keterangan',
+                'Tanggal Masuk',
+                'Status',
+                'Dicatat Oleh',
+                'Terakhir Diperbarui Oleh',
+                'Terakhir Diperbarui',
+            ]);
 
             foreach ($items as $index => $item) {
                 $writeRow([
                     $index + 1,
                     $item->nama_barang,
+                    $item->customer ?? '-',
                     $item->no_seri,
                     $item->barcode,
                     $item->jumlah,
                     $item->keterangan,
                     Carbon::parse($item->tanggal)->format('d-m-Y'),
                     $item->status,
+                    $item->creator?->name ?? '-',
+                    $item->updater?->name ?? '-',
+                    $item->updated_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s') . ($item->updated_at ? ' WIB' : ''),
                 ]);
             }
 
@@ -185,28 +206,32 @@ class InventoryController extends Controller
     // 5. Halaman Data Sampah (Trash Bin)
     public function trash()
     {
-        $deletedItems = DeletedItem::latest()->get();
+        $deletedItems = DeletedItem::with(['creator', 'updater', 'deleter'])->latest()->get();
         return view('inventory.trash', compact('deletedItems'));
     }
 
-    public function restore($id)
+    public function restore(Request $request, $id)
     {
-        $restored = DB::transaction(function () use ($id) {
+        $restored = DB::transaction(function () use ($request, $id) {
             $deletedItem = DeletedItem::findOrFail($id);
 
             if (Item::where('no_seri', $deletedItem->no_seri)->exists()) {
                 return false;
             }
 
-            Item::create($deletedItem->only([
+            $item = new Item($deletedItem->only([
                 'nama_barang',
                 'no_seri',
+                'customer',
                 'barcode',
                 'jumlah',
                 'keterangan',
                 'tanggal',
                 'status',
             ]));
+            $item->created_by = $deletedItem->created_by;
+            $item->updated_by = $request->user()->id;
+            $item->save();
 
             $deletedItem->delete();
 
@@ -268,20 +293,25 @@ class InventoryController extends Controller
         $request->validate([
             'nama_barang' => 'required|string|max:255',
             'no_seri'     => 'required|string|unique:items,no_seri',
+            'customer'    => 'required|string|max:255',
             'jumlah'      => 'required|integer|min:1',
             'tanggal'     => 'required|date',
             'status'      => 'required|in:Belum dicek,Siap Kirim,Bermasalah',
         ]);
 
-        Item::create([
+        $item = new Item([
             'nama_barang' => $request->nama_barang,
             'no_seri'     => $request->no_seri,
+            'customer'    => $request->customer,
             'barcode'     => $request->no_seri,
             'jumlah'      => $request->jumlah,
             'keterangan'  => $request->keterangan,
             'tanggal'     => $request->tanggal,
             'status'      => $request->status,
         ]);
+        $item->created_by = $request->user()->id;
+        $item->updated_by = $request->user()->id;
+        $item->save();
 
         return redirect()->back()->with('success', 'Barang berhasil ditambahkan!');
     }
@@ -294,6 +324,7 @@ class InventoryController extends Controller
         $validated = $request->validate([
             'nama_barang' => 'required|string|max:255',
             'no_seri'     => 'required|string|unique:items,no_seri,' . $id,
+            'customer'    => 'required|string|max:255',
             'barcode'     => 'nullable|string|max:255',
             'jumlah'      => 'required|integer|min:1',
             'tanggal'     => 'required|date',
@@ -301,29 +332,36 @@ class InventoryController extends Controller
             'keterangan'  => 'nullable|string',
         ]);
 
-        $item->update($validated);
+        $item->fill($validated);
+        $item->updated_by = $request->user()->id;
+        $item->save();
 
         return redirect()->route('inventory.data')->with('success', 'Data barang berhasil diperbarui!');
     }
 
     // 9. Hapus Barang (Pindah ke Trash)
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $item = Item::findOrFail($id);
+        DB::transaction(function () use ($request, $id): void {
+            $item = Item::findOrFail($id);
+            $deletedItem = new DeletedItem($item->only([
+                'nama_barang',
+                'no_seri',
+                'customer',
+                'barcode',
+                'jumlah',
+                'keterangan',
+                'tanggal',
+                'status',
+            ]));
+            $deletedItem->created_by = $item->created_by;
+            $deletedItem->updated_by = $item->updated_by;
+            $deletedItem->deleted_by = $request->user()->id;
+            $deletedItem->save();
+            $item->delete();
+        });
 
-        DeletedItem::create([
-            'nama_barang' => $item->nama_barang,
-            'no_seri'     => $item->no_seri,
-            'barcode'     => $item->barcode,
-            'jumlah'      => $item->jumlah,
-            'keterangan'  => $item->keterangan,
-            'tanggal'     => $item->tanggal,
-            'status'      => $item->status,
-        ]);
-
-        $item->delete();
-
-        return redirect()->back()->with('success', 'Barang berhasil dihapus dan dipindahkan ke riwayat sampah!');
+        return redirect()->route('inventory.data')->with('success', 'Barang berhasil dihapus dan dipindahkan ke riwayat sampah!');
     }
 
     // 10. Simpan Agenda QC
@@ -335,10 +373,9 @@ class InventoryController extends Controller
             'event_time' => 'nullable|date_format:H:i',
         ]);
 
-        QcEvent::create([
-            ...$validated,
-            'created_by' => $request->user()->name,
-        ]);
+        $event = new QcEvent($validated);
+        $event->created_by = $request->user()->name;
+        $event->save();
 
         return redirect()->route('inventory.jadwal', ['date' => $validated['event_date']])
             ->with('success', 'Agenda QC berhasil ditambahkan!');
@@ -352,7 +389,9 @@ class InventoryController extends Controller
             'event_time' => ['nullable', 'date_format:H:i'],
         ]);
 
-        $event->update($validated);
+        $event->fill($validated);
+        $event->updated_by = $request->user()->name;
+        $event->save();
 
         return redirect()->route('inventory.jadwal', ['date' => $validated['event_date']])
             ->with('success', 'Agenda QC berhasil diperbarui!');
@@ -369,7 +408,7 @@ class InventoryController extends Controller
 
     public function show($id)
     {
-        $item = Item::findOrFail($id);
+        $item = Item::with(['creator', 'updater'])->findOrFail($id);
 
         return view('inventory.show', compact('item'));
     }

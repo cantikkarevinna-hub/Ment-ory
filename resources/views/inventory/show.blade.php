@@ -75,6 +75,10 @@
                     </div>
                 </div>
                 <div class="mb-3">
+                    <label class="form-label fw-semibold small text-secondary">Customer</label>
+                    <input type="text" name="customer" class="form-control rounded-3" value="{{ old('customer', $item->customer) }}" placeholder="-" required>
+                </div>
+                <div class="mb-3">
                     <label class="form-label fw-semibold small text-secondary">Status Barang</label>
                     <select name="status" class="form-select rounded-3" required>
                         <option value="Belum dicek" {{ $item->status == 'Belum dicek' ? 'selected' : '' }}>Belum dicek</option>
@@ -87,15 +91,19 @@
                     <textarea name="keterangan" class="form-control rounded-3" rows="3">{{ $item->keterangan }}</textarea>
                 </div>
 
-                <!-- Informasi Waktu Pembuatan & Penanggung Jawab Akun Aktif -->
+                <!-- Informasi audit data barang -->
                 <div class="p-3 rounded-3 bg-light mb-4 border" style="font-size: 14px;">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-secondary"><i class="bi bi-clock me-1"></i> Terakhir diperbarui:</span>
-                        <strong class="text-dark">{{ $item->updated_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s') ?? '-' }} WIB</strong>
+                        <span class="text-secondary"><i class="bi bi-person-badge me-1"></i> Dicatat oleh:</span>
+                        <strong class="text-dark">{{ $item->creator?->name ?? '-' }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary"><i class="bi bi-person-badge me-1"></i> Terakhir diperbarui oleh:</span>
+                        <strong class="text-dark">{{ $item->updater?->name ?? '-' }}</strong>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="text-secondary"><i class="bi bi-person-badge me-1"></i> Penanggung Jawab (Akun Aktif):</span>
-                        <strong class="text-primary">{{ auth()->user()->name }}</strong>
+                        <span class="text-secondary"><i class="bi bi-clock me-1"></i> Terakhir diperbarui:</span>
+                        <strong class="text-dark">{{ $item->updated_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s') ?? '-' }} WIB</strong>
                     </div>
                 </div>
             </form>

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('title');
             $table->date('event_date');
             $table->time('event_time')->nullable();
-            $table->string('created_by')->default('Chantikka Revinna');
+            $table->string('created_by')->nullable();
             $table->timestamps();
         });
     }

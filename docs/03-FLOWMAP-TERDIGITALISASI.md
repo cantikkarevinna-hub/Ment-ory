@@ -8,10 +8,7 @@ Dokumen ini menggambarkan proses **to-be**, yaitu alur kerja setelah menggunakan
 flowchart TD
     subgraph AKTOR["Pengguna"]
         A([Mulai]) --> B[Buka aplikasi]
-        B --> C{Sudah punya akun?}
-        C -- Belum --> D[Isi form registrasi]
-        C -- Sudah --> E[Isi email & password]
-        D --> F[Login]
+        B --> E[Isi email & password]
         E --> F
         F --> G{Role?}
         G -- Admin --> H[Panel Admin]
@@ -163,7 +160,7 @@ stateDiagram-v2
 
 ## 7. Uraian Alur Terdigitalisasi
 
-1. **Autentikasi** — pengguna membuka aplikasi, login, dan diarahkan sesuai role. Registrasi hanya untuk anggota; admin dibuat melalui CLI.
+1. **Autentikasi** — guest hanya dapat membuka halaman login; admin membuat akun anggota dari Panel Admin dan akun admin dibuat melalui CLI. Pengguna login lalu diarahkan sesuai role.
 2. **Dashboard** — pengguna melihat ringkasan stok, status QC, riwayat input terbaru, agenda, dan jadwal shalat berikutnya.
 3. **Data Inventaris** — barang dicari/difilter, ditambah, dilihat detailnya, diperbarui status QC-nya, atau dihapus ke trash.
 4. **Hapus dan Restore** — penghapusan menyimpan snapshot; restore mengembalikan barang jika nomor seri masih tersedia.

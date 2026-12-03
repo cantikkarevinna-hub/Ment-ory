@@ -9,20 +9,24 @@
 
 ## Ment-ory account setup
 
-All application pages require login. Run database migrations and create the public
-photo-storage link, then create the first administrator from a terminal:
+All application pages require login. Run database migrations, then create the first
+administrator from a terminal:
 
 ```bash
 php artisan migrate
-php artisan storage:link
 php artisan app:create-admin
 ```
 
 The admin command prompts for a name, email, and password (minimum 12 characters);
-the password is not stored in source code. Sign in at `/login`. Members can create
-their own member-only accounts from `/register`; no sample member accounts are seeded.
-Admins can review registered accounts, roles, profile details, last login, and
-inventory summaries from the **Panel Admin** menu.
+the password is not stored in source code. Sign in at `/login`. Guest users can only
+access the login page; admins create member accounts from **Tambah Akun Anggota** in
+the **Panel Admin** menu and can reset each member's password there. Member passwords
+must be at least 12 characters and confirmed. No sample member accounts are seeded.
+
+Profile photos are served from the `public` storage disk through an authenticated
+application route, so shared hosting does not require `php artisan storage:link`.
+Inventory and trash records retain creator/updater/deleter audit information where
+available; older records without audit data display `-`.
 
 ## System documentation
 
@@ -56,18 +60,6 @@ Laravel has the most extensive and thorough [documentation](https://laravel.com/
 In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
 You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
 ## Contributing
 

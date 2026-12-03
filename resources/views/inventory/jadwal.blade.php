@@ -143,6 +143,7 @@
             'title' => $event->title,
             'date' => $event->event_date,
             'time' => $event->event_time,
+            'updated_by' => $event->updated_by,
             'update_url' => route('qc.update', $event->id),
             'delete_url' => route('qc.destroy', $event->id),
         ];
@@ -286,7 +287,7 @@
                 const details = document.createElement('div');
                 details.className = 'text-muted mt-1';
                 details.style.fontSize = '11px';
-                details.textContent = `${event.time ? `Jam ${event.time.slice(0, 5)} • ` : ''}${event.date}`;
+                details.textContent = `${event.time ? `Jam ${event.time.slice(0, 5)} • ` : ''}${event.date}${event.updated_by ? ` • Diperbarui oleh ${event.updated_by}` : ''}`;
 
                 const actions = document.createElement('div');
                 actions.className = 'd-flex gap-1 flex-shrink-0';

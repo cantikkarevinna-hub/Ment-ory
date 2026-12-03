@@ -23,6 +23,7 @@
     .clickable-row:hover > td {
         background-color: #eef0f2 !important;
     }
+
 </style>
 
 <!-- Header Banner Utama -->
@@ -56,28 +57,42 @@
 <!-- 2. Box Abu-abu Utama -->
 <div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 480px;">
     <div class="table-responsive">
-        <table class="table table-borderless align-middle mb-0 inventory-table" style="border-collapse: separate; border-spacing: 0 8px;">
+        <table class="table table-borderless align-middle mb-0 tabel-barang tabel-barang--aksi">
+            <colgroup>
+                <col class="kolom-nama">
+                <col class="kolom-customer">
+                <col class="kolom-wo">
+                <col class="kolom-barcode">
+                <col class="kolom-jumlah">
+                <col class="kolom-keterangan">
+                <col class="kolom-tanggal">
+                <col class="kolom-status">
+                <col class="kolom-aksi">
+            </colgroup>
             <thead style="background: transparent !important;">
-                <tr class="text-dark fw-bold small text-center" style="background: transparent !important;">
-                    <th class="text-start ps-4 pt-2 pb-2" style="width: 20%; background: transparent !important;">Nama Barang</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Nomor WO</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Barcode</th>
-                    <th class="pt-2 pb-2" style="width: 10%; background: transparent !important;">Jumlah</th>
-                    <th class="pt-2 pb-2" style="width: 15%; background: transparent !important;">Keterangan</th>
-                    <th class="pt-2 pb-2" style="width: 13%; background: transparent !important;">Tanggal</th>
-                    <th class="pt-2 pb-2" style="width: 12%; background: transparent !important;">Status</th>
+                <tr class="text-dark fw-bold" style="background: transparent !important;">
+                    <th class="kolom-nama">Nama Barang</th>
+                    <th class="kolom-customer">Customer</th>
+                    <th class="kolom-wo">Nomor WO</th>
+                    <th class="kolom-barcode">Barcode</th>
+                    <th class="kolom-jumlah">Jumlah</th>
+                    <th class="kolom-keterangan">Keterangan</th>
+                    <th class="kolom-tanggal">Tanggal</th>
+                    <th class="kolom-status">Status</th>
+                    <th class="kolom-aksi text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($items as $item)
-                <tr class="bg-white text-center shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
-                    <td class="fw-bold text-start ps-4 py-2" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">{{ $item->nama_barang }}</td>
-                    <td>{{ $item->no_seri }}</td>
-                    <td>{{ $item->barcode }}</td>
-                    <td>{{ $item->jumlah }}</td>
-                    <td>{{ $item->keterangan ?? '-' }}</td>
-                    <td>{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
-                    <td>
+                <tr class="bg-white shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
+                    <td class="kolom-nama fw-bold">{{ $item->nama_barang }}</td>
+                    <td class="kolom-customer">{{ $item->customer ?? '-' }}</td>
+                    <td class="kolom-wo">{{ $item->no_seri }}</td>
+                    <td class="kolom-barcode">{{ $item->barcode }}</td>
+                    <td class="kolom-jumlah">{{ $item->jumlah }}</td>
+                    <td class="kolom-keterangan">{{ $item->keterangan ?? '-' }}</td>
+                    <td class="kolom-tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                    <td class="kolom-status">
                         @if($item->status == 'Siap Kirim')
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #dcfce7; color: #15803d !important; border-radius: 6px; font-size: 12px;">Siap Kirim</span>
                         @elseif($item->status == 'Bermasalah')
@@ -86,8 +101,8 @@
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #fef08a; color: #a16207 !important; border-radius: 6px; font-size: 12px;">Belum dicek</span>
                         @endif
                     </td>
-                    <td class="text-end pe-3" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;" onclick="event.stopPropagation();">
-                        <div class="d-flex justify-content-end">
+                    <td class="kolom-aksi text-center" onclick="event.stopPropagation();">
+                        <div class="d-flex justify-content-center">
                             <!-- Tombol Delete ke Trash Bin -->
                             <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Pindahkan data {{ $item->nama_barang }} ke Trash Bin?')" style="display:inline;">
                                 @csrf
@@ -100,8 +115,8 @@
                     </td>
                 </tr>
                 @empty
-                <tr class="bg-white text-center shadow-sm">
-                    <td colspan="8" class="py-4 text-muted" style="border-radius: 10px;">Belum ada data barang.</td>
+                <tr class="bg-white shadow-sm">
+                    <td colspan="9" class="py-4 text-muted">Belum ada data barang.</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -147,6 +162,10 @@
                         <label class="form-label fw-semibold small text-secondary">Tanggal Masuk</label>
                         <input type="date" name="tanggal" class="form-control rounded-3" value="{{ now('Asia/Jakarta')->toDateString() }}" required>
                     </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-secondary">Customer</label>
+                    <input type="text" name="customer" class="form-control rounded-3" placeholder="Masukkan nama customer..." value="{{ old('customer') }}" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold small text-secondary">Status Barang</label>

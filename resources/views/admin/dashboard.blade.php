@@ -66,6 +66,34 @@
     </div>
 </div>
 
+<div class="content-card mb-4">
+    <h4 class="fw-bold text-dark mb-3">Tambah Akun Anggota</h4>
+    <form action="{{ route('admin.members.store') }}" method="POST">
+        @csrf
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="member-name" class="form-label">Nama</label>
+                <input id="member-name" type="text" name="name" class="form-control" value="{{ old('name') }}" required>
+            </div>
+            <div class="col-md-4">
+                <label for="member-email" class="form-label">Email</label>
+                <input id="member-email" type="email" name="email" class="form-control" value="{{ old('email') }}" required>
+            </div>
+            <div class="col-md-4">
+                <label for="member-password" class="form-label">Password (minimal 12 karakter)</label>
+                <input id="member-password" type="password" name="password" class="form-control" minlength="12" required>
+            </div>
+            <div class="col-md-4">
+                <label for="member-password-confirmation" class="form-label">Konfirmasi password</label>
+                <input id="member-password-confirmation" type="password" name="password_confirmation" class="form-control" minlength="12" required>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary">Tambah Akun Anggota</button>
+            </div>
+        </div>
+    </form>
+</div>
+
 <div class="content-card">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
@@ -107,6 +135,7 @@
                     <th>Nomor telepon</th>
                     <th>Terdaftar</th>
                     <th>Login terakhir</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -123,10 +152,43 @@
                         <td>{{ $user->phone ?: 'Belum diisi' }}</td>
                         <td>{{ $user->created_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i') ?? '-' }} WIB</td>
                         <td>{{ $user->last_login_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i') ?? 'Belum pernah login' }}{{ $user->last_login_at ? ' WIB' : '' }}</td>
+                        <td>
+                            @if($user->role === 'member')
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resetPasswordModal{{ $user->id }}">Reset Password</button>
+                                <div class="modal fade" id="resetPasswordModal{{ $user->id }}" tabindex="-1" aria-labelledby="resetPasswordModalLabel{{ $user->id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <form action="{{ route('admin.members.password.update', $user) }}" method="POST" class="modal-content">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="modal-header">
+                                                <h5 class="modal-title fw-bold" id="resetPasswordModalLabel{{ $user->id }}">Reset Password Anggota</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <div class="mb-3">
+                                                    <label for="reset-password-{{ $user->id }}" class="form-label">Password baru (minimal 12 karakter)</label>
+                                                    <input id="reset-password-{{ $user->id }}" type="password" name="password" class="form-control" minlength="12" required>
+                                                </div>
+                                                <div>
+                                                    <label for="reset-password-confirmation-{{ $user->id }}" class="form-label">Konfirmasi password baru</label>
+                                                    <input id="reset-password-confirmation-{{ $user->id }}" type="password" name="password_confirmation" class="form-control" minlength="12" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit" class="btn btn-primary">Reset Password</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            @else
+                                -
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-secondary py-4">Belum ada akun terdaftar.</td>
+                        <td colspan="8" class="text-center text-secondary py-4">Belum ada akun terdaftar.</td>
                     </tr>
                 @endforelse
             </tbody>

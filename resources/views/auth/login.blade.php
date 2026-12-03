@@ -24,7 +24,4 @@
     </div>
     <button type="submit" class="btn btn-primary btn-lg w-100">Login</button>
 </form>
-<p class="text-secondary text-center mt-4 mb-0">
-    Anggota baru? <a href="{{ route('register') }}">Buat akun anggota</a>
-</p>
 @endsection

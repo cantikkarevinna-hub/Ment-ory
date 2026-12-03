@@ -17,7 +17,7 @@
                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-1 mx-auto overflow-hidden"
                      style="width: 140px; height: 140px; background-color: #557cb8;">
                     @if($profile->photo_path)
-                        <img id="profile-photo-preview" src="{{ asset('storage/'.$profile->photo_path) }}" alt="Foto {{ $profile->name }}" class="w-100 h-100" style="object-fit: cover;">
+                        <img id="profile-photo-preview" src="{{ route('profile.photo', $profile) }}" alt="Foto {{ $profile->name }}" class="w-100 h-100" style="object-fit: cover;">
                     @else
                         <span id="profile-initials">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($profile->name, 0, 2)) }}</span>
                         <img id="profile-photo-preview" src="" alt="Pratinjau foto profil" class="w-100 h-100 d-none" style="object-fit: cover;">
