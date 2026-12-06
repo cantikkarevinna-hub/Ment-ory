@@ -88,7 +88,7 @@
                 <input id="member-password-confirmation" type="password" name="password_confirmation" class="form-control" minlength="12" required>
             </div>
             <div class="col-md-4 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary">Tambah Akun Anggota</button>
+                <button type="submit" class="btn text-white" style="background-color: #557cb8;">Tambah Akun Anggota</button>
             </div>
         </div>
     </form>
@@ -116,7 +116,7 @@
                 @endif
             </p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 admin-links">
             @if($roleFilter !== null)
                 <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Lihat semua akun</a>
             @endif

@@ -9,6 +9,11 @@
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
         body { min-height: 100vh; background: #f0f2f5; font-family: 'Plus Jakarta Sans', sans-serif; }
         .auth-card { width: min(100%, 460px); border: 0; border-radius: 20px; }
+        @media (max-width: 575.98px) {
+            .auth-card { width: 100%; padding: 1.25rem !important; }
+            .auth-card .form-control,
+            .auth-card .btn { min-height: 44px; font-size: 16px; }
+        }
     </style>
 </head>
 <body class="d-flex align-items-center justify-content-center p-3">

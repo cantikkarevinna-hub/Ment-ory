@@ -41,7 +41,7 @@
 
 <!-- 2. Widget Jadwal Shalat -->
 <a href="{{ route('inventory.jadwal') }}" class="text-decoration-none d-block mb-4">
-    <div class="row g-0 rounded-4 overflow-hidden shadow-sm border bg-white hover-card">
+    <div class="row g-0 rounded-4 overflow-hidden shadow-sm border bg-white hover-card dashboard-prayer-card">
         <div class="col-md-5 p-4 bg-white border-end d-flex flex-column justify-content-center">
             <h3 class="fw-bold text-dark m-0" id="dashboard-current-date">{{ $now->locale('id')->translatedFormat('j F Y') }}</h3>
             <div class="text-secondary small mt-1">
@@ -109,7 +109,7 @@
 </script>
 
 <!-- 3. 4 Kartu Statistik (Menghitung Total Akumulasi Kuantitas / Jumlah Barang) -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 dashboard-statistics">
     <!-- Total Barang -> Akumulasi Seluruh Kolom Jumlah -->
     <div class="col-md-3">
         <a href="{{ route('inventory.laporan') }}" class="text-decoration-none d-block h-100">
@@ -149,25 +149,25 @@
 </div>
 
 <!-- 4. Tabel Riwayat Input Terbaru -->
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-    <div class="d-flex align-items-center gap-3">
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3 dashboard-search-row">
+    <div class="d-flex align-items-center gap-3 dashboard-search-group">
         <h5 class="fw-bold text-dark m-0">Riwayat Input Terbaru</h5>
         
-        <form action="{{ route('inventory.index') }}" method="GET" class="position-relative">
+        <form action="{{ route('inventory.index') }}" method="GET" class="position-relative dashboard-search-form">
             <input type="text" name="search" class="form-control rounded-pill px-3 py-2 pe-4 text-dark bg-white shadow-sm border" placeholder="Cari barang atau Nomor WO..." value="{{ request('search') }}" style="width: 420px; font-size: 14px; border-color: #d1d5db !important;">
             <i class="bi bi-search position-absolute end-0 top-50 translate-middle-y me-3 text-muted fs-6"></i>
         </form>
     </div>
 
     <!-- Teks Lihat Semua Data dengan Efek Hover Berubah Warna -->
-    <a href="{{ route('inventory.data') }}" class="text-primary fw-semibold small text-decoration-none hover-link">
+    <a href="{{ route('inventory.data') }}" class="text-primary fw-semibold small text-decoration-none hover-link dashboard-search-all">
         Lihat Semua Data &rarr;
     </a>
 </div>
 
 <!-- Box Abu-abu Utama -->
 <div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 480px;">
-    <div class="table-responsive">
+    <div class="table-responsive inventory-card-table">
         <table class="table table-borderless align-middle mb-0 tabel-barang">
             <colgroup>
                 <col class="kolom-nama">
@@ -194,14 +194,14 @@
             <tbody>
                 @forelse($items->take(5) as $item)
                 <tr class="bg-white shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
-                    <td class="kolom-nama fw-bold">{{ $item->nama_barang }}</td>
-                    <td class="kolom-customer">{{ $item->customer ?? '-' }}</td>
-                    <td class="kolom-wo">{{ $item->no_seri }}</td>
-                    <td class="kolom-barcode">{{ $item->barcode }}</td>
-                    <td class="kolom-jumlah">{{ $item->jumlah }}</td>
-                    <td class="kolom-keterangan">{{ $item->keterangan ?? '-' }}</td>
-                    <td class="kolom-tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
-                    <td class="kolom-status">
+                    <td class="kolom-nama fw-bold" data-label="Nama Barang">{{ $item->nama_barang }}</td>
+                    <td class="kolom-customer" data-label="Customer">{{ $item->customer ?? '-' }}</td>
+                    <td class="kolom-wo" data-label="Nomor WO">{{ $item->no_seri }}</td>
+                    <td class="kolom-barcode" data-label="Barcode">{{ $item->barcode }}</td>
+                    <td class="kolom-jumlah" data-label="Jumlah">{{ $item->jumlah }}</td>
+                    <td class="kolom-keterangan" data-label="Keterangan">{{ $item->keterangan ?? '-' }}</td>
+                    <td class="kolom-tanggal" data-label="Tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                    <td class="kolom-status" data-label="Status">
                         @if($item->status == 'Siap Kirim')
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #dcfce7; color: #15803d !important; border-radius: 6px; font-size: 12px;">Siap Kirim</span>
                         @elseif($item->status == 'Bermasalah')
@@ -212,7 +212,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr class="bg-white shadow-sm">
+                <tr class="bg-white shadow-sm" data-empty-row>
                     <td colspan="8" class="py-4 text-muted" style="border-radius: 10px;">Belum ada barang masuk.</td>
                 </tr>
                 @endforelse

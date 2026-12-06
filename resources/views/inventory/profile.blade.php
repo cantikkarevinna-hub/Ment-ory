@@ -42,7 +42,7 @@
         </div>
 
         <div class="col-md-8 px-4 py-3">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 profile-info-header">
                 <h5 class="fw-bold text-dark m-0">Informasi Profil</h5>
                 <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
                         data-bs-toggle="modal" data-bs-target="#editProfileModal">

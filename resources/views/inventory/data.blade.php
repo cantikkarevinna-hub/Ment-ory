@@ -34,15 +34,15 @@
 </div>
 
 <!-- 1. Controls Bar (Top Control) -->
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 inventory-toolbar">
     <!-- Searchbar Diperpanjang -->
-    <form action="{{ route('inventory.data') }}" method="GET" class="position-relative flex-grow-1" style="max-width: 420px;">
+    <form action="{{ route('inventory.data') }}" method="GET" class="position-relative flex-grow-1 inventory-search" style="max-width: 420px;">
         <input type="text" name="search" class="form-control rounded-pill px-3 py-2 pe-4 text-dark bg-white shadow-sm border" placeholder="Cari barang atau Nomor WO..." value="{{ request('search') }}" style="width: 100%; font-size: 14px; border-color: #d1d5db !important;">
         <i class="bi bi-search position-absolute end-0 top-50 translate-middle-y me-3 text-muted fs-6"></i>
     </form>
 
     <!-- Filter Status dengan Biru Khusus (#0284c7) -->
-    <div class="d-flex gap-3 align-items-center flex-wrap">
+    <div class="d-flex gap-3 align-items-center flex-wrap inventory-filter-actions">
         <a href="{{ route('inventory.data') }}" class="btn btn-sm px-4 py-2 rounded-pill fw-semibold shadow-sm {{ !request('status') ? 'text-white' : 'btn-light text-dark border' }}" style="font-size: 14px; {{ !request('status') ? 'background-color: #0284c7; border: none;' : '' }}">Semua</a>
         <a href="{{ route('inventory.data', ['status' => 'Belum dicek']) }}" class="btn btn-sm px-4 py-2 rounded-pill fw-semibold shadow-sm {{ request('status') == 'Belum dicek' ? 'text-white' : 'btn-light text-dark border' }}" style="font-size: 14px; {{ request('status') == 'Belum dicek' ? 'background-color: #0284c7; border: none;' : '' }}">Belum di Cek</a>
         <a href="{{ route('inventory.data', ['status' => 'Bermasalah']) }}" class="btn btn-sm px-4 py-2 rounded-pill fw-semibold shadow-sm {{ request('status') == 'Bermasalah' ? 'text-white' : 'btn-light text-dark border' }}" style="font-size: 14px; {{ request('status') == 'Bermasalah' ? 'background-color: #0284c7; border: none;' : '' }}">Bermasalah</a>
@@ -56,7 +56,7 @@
 
 <!-- 2. Box Abu-abu Utama -->
 <div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 480px;">
-    <div class="table-responsive">
+    <div class="table-responsive inventory-card-table">
         <table class="table table-borderless align-middle mb-0 tabel-barang tabel-barang--aksi">
             <colgroup>
                 <col class="kolom-nama">
@@ -85,14 +85,14 @@
             <tbody>
                 @forelse($items as $item)
                 <tr class="bg-white shadow-sm clickable-row" style="border-radius: 10px; cursor: pointer;" onclick="window.location='{{ route('inventory.show', $item->id) }}'">
-                    <td class="kolom-nama fw-bold">{{ $item->nama_barang }}</td>
-                    <td class="kolom-customer">{{ $item->customer ?? '-' }}</td>
-                    <td class="kolom-wo">{{ $item->no_seri }}</td>
-                    <td class="kolom-barcode">{{ $item->barcode }}</td>
-                    <td class="kolom-jumlah">{{ $item->jumlah }}</td>
-                    <td class="kolom-keterangan">{{ $item->keterangan ?? '-' }}</td>
-                    <td class="kolom-tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
-                    <td class="kolom-status">
+                    <td class="kolom-nama fw-bold" data-label="Nama Barang">{{ $item->nama_barang }}</td>
+                    <td class="kolom-customer" data-label="Customer">{{ $item->customer ?? '-' }}</td>
+                    <td class="kolom-wo" data-label="Nomor WO">{{ $item->no_seri }}</td>
+                    <td class="kolom-barcode" data-label="Barcode">{{ $item->barcode }}</td>
+                    <td class="kolom-jumlah" data-label="Jumlah">{{ $item->jumlah }}</td>
+                    <td class="kolom-keterangan" data-label="Keterangan">{{ $item->keterangan ?? '-' }}</td>
+                    <td class="kolom-tanggal" data-label="Tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                    <td class="kolom-status" data-label="Status">
                         @if($item->status == 'Siap Kirim')
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #dcfce7; color: #15803d !important; border-radius: 6px; font-size: 12px;">Siap Kirim</span>
                         @elseif($item->status == 'Bermasalah')
@@ -101,7 +101,7 @@
                             <span class="badge px-3 py-2 fw-bold" style="background-color: #fef08a; color: #a16207 !important; border-radius: 6px; font-size: 12px;">Belum dicek</span>
                         @endif
                     </td>
-                    <td class="kolom-aksi text-center" onclick="event.stopPropagation();">
+                    <td class="kolom-aksi text-center" data-label="Aksi" onclick="event.stopPropagation();">
                         <div class="d-flex justify-content-center">
                             <!-- Tombol Delete ke Trash Bin -->
                             <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Pindahkan data {{ $item->nama_barang }} ke Trash Bin?')" style="display:inline;">
@@ -115,7 +115,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr class="bg-white shadow-sm">
+                <tr class="bg-white shadow-sm" data-empty-row>
                     <td colspan="9" class="py-4 text-muted">Belum ada data barang.</td>
                 </tr>
                 @endforelse

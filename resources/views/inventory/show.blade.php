@@ -93,15 +93,15 @@
 
                 <!-- Informasi audit data barang -->
                 <div class="p-3 rounded-3 bg-light mb-4 border" style="font-size: 14px;">
-                    <div class="d-flex justify-content-between mb-2">
+                    <div class="d-flex justify-content-between mb-2 detail-audit-row">
                         <span class="text-secondary"><i class="bi bi-person-badge me-1"></i> Dicatat oleh:</span>
                         <strong class="text-dark">{{ $item->creator?->name ?? '-' }}</strong>
                     </div>
-                    <div class="d-flex justify-content-between mb-2">
+                    <div class="d-flex justify-content-between mb-2 detail-audit-row">
                         <span class="text-secondary"><i class="bi bi-person-badge me-1"></i> Terakhir diperbarui oleh:</span>
                         <strong class="text-dark">{{ $item->updater?->name ?? '-' }}</strong>
                     </div>
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between detail-audit-row">
                         <span class="text-secondary"><i class="bi bi-clock me-1"></i> Terakhir diperbarui:</span>
                         <strong class="text-dark">{{ $item->updated_at?->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s') ?? '-' }} WIB</strong>
                     </div>
@@ -109,11 +109,11 @@
             </form>
 
             <!-- Tombol Aksi di Dalam Halaman Detail (Update & Delete Bersandingan) -->
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center detail-action-row">
                 <a href="{{ route('inventory.data') }}" class="btn btn-light rounded-pill px-4 fw-semibold border shadow-sm">
                     &larr; Kembali
                 </a>
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 detail-action-buttons">
                     <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Pindahkan data ini ke Trash Bin?')">
                         @csrf
                         @method('DELETE')

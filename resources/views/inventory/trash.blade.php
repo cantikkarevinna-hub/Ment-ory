@@ -29,7 +29,7 @@
 
 <!-- Section Table Barang Terhapus -->
 <div class="px-4 pt-2 pb-4 rounded-4" style="background-color: #d1d5db; min-height: 480px;">
-    <div class="table-responsive">
+    <div class="table-responsive inventory-card-table">
         <table class="table table-borderless align-middle mb-0 tabel-barang tabel-barang--aksi">
             <colgroup>
                 <col class="kolom-nama">
@@ -57,19 +57,19 @@
             </thead>
             <tbody>
                 @forelse($deletedItems as $item)
-                <tr class="bg-white shadow-sm">
-                    <td class="kolom-nama fw-bold">{{ $item->nama_barang }}</td>
-                    <td class="kolom-customer">{{ $item->customer ?? '-' }}</td>
-                    <td class="kolom-wo">{{ $item->no_seri }}</td>
-                    <td class="kolom-barcode">{{ $item->barcode }}</td>
-                    <td class="kolom-jumlah">{{ $item->jumlah }}</td>
-                    <td class="kolom-keterangan">{{ $item->keterangan ?? '-' }}</td>
-                    <td class="kolom-tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
-                    <td class="kolom-deleter">
+                <tr class="bg-white shadow-sm inventory-trash-row">
+                    <td class="kolom-nama fw-bold" data-label="Nama Barang">{{ $item->nama_barang }}</td>
+                    <td class="kolom-customer" data-label="Customer">{{ $item->customer ?? '-' }}</td>
+                    <td class="kolom-wo" data-label="Nomor WO">{{ $item->no_seri }}</td>
+                    <td class="kolom-barcode" data-label="Barcode">{{ $item->barcode }}</td>
+                    <td class="kolom-jumlah" data-label="Jumlah">{{ $item->jumlah }}</td>
+                    <td class="kolom-keterangan" data-label="Keterangan">{{ $item->keterangan ?? '-' }}</td>
+                    <td class="kolom-tanggal" data-label="Tanggal">{{ \Illuminate\Support\Carbon::parse($item->tanggal)->format('d-m-Y') }}</td>
+                    <td class="kolom-deleter" data-label="Dihapus oleh">
                         <div>{{ $item->deleter?->name ?? '-' }}</div>
                         <small class="text-muted">{{ $item->deleted_at ? \Illuminate\Support\Carbon::parse($item->deleted_at)->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s').' WIB' : '-' }}</small>
                     </td>
-                    <td class="kolom-aksi">
+                    <td class="kolom-aksi" data-label="Aksi">
                         <form action="{{ route('inventory.restore', $item->id) }}" method="POST" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success">
@@ -79,7 +79,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr class="bg-white shadow-sm">
+                <tr class="bg-white shadow-sm" data-empty-row>
                     <td colspan="9" class="py-5 text-muted">Belum ada data barang yang dihapus.</td>
                 </tr>
                 @endforelse

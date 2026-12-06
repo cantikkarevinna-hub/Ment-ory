@@ -273,7 +273,7 @@
         if (agendaList.length) {
             agendaList.forEach((event) => {
                 const card = document.createElement('div');
-                card.className = 'p-3 rounded-3 shadow-sm border-start border-4 border-primary bg-light text-start mb-2';
+                card.className = 'p-3 rounded-3 shadow-sm border-start border-4 border-primary bg-light text-start mb-2 qc-event-card';
 
                 const title = document.createElement('div');
                 title.className = 'fw-bold text-dark';
@@ -290,7 +290,7 @@
                 details.textContent = `${event.time ? `Jam ${event.time.slice(0, 5)} • ` : ''}${event.date}${event.updated_by ? ` • Diperbarui oleh ${event.updated_by}` : ''}`;
 
                 const actions = document.createElement('div');
-                actions.className = 'd-flex gap-1 flex-shrink-0';
+                actions.className = 'd-flex gap-1 flex-shrink-0 qc-event-actions';
 
                 const editButton = document.createElement('button');
                 editButton.type = 'button';
